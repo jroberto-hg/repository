@@ -1,7 +1,7 @@
 import { Product } from "../entities/product.entity.js";
 
 export interface IProductRepository {
-    findAll(): Promise<Product[]>;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Product[]; total: number; page: number; lastPage: number }>;
 
     findById(id: number): Promise<Product | null>;
 

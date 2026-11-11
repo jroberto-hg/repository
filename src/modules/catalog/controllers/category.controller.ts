@@ -1,16 +1,17 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import { CategoryService } from "../services/category.service.js";
 import { WebResponse } from "../../../commons/dtos/web-response.dto.js";
-import { AuthGuard } from "@nestjs/passport";
 
 @Controller('catalog/categories')
-@UseGuards(AuthGuard('jwt'))
 export class CategoryController {
     constructor(private readonly categoryService: CategoryService) { }
 
     @Get()
-    async findAll() {
-        const categories = await this.categoryService.findAll();
+    async findAll(
+        @Query('page') page: string = '1', 
+        @Query('limit') limit: string = '10'
+    ) {
+        const categories = await this.categoryService.findAll(Number(page), Number(limit));
         return new WebResponse(categories, HttpStatus.OK, "SUCCESS", "");
     }
 
@@ -23,7 +24,7 @@ export class CategoryController {
     @Post()
     async create(@Body() body: { name: string; description?: string; is_active?: boolean }) {
         const newCategory = await this.categoryService.create(body);
-        return new WebResponse(newCategory, HttpStatus.CREATED, "SUCCESS", "Categoría dada de alta correctamente");
+        return new WebResponse(newCategory, HttpStatus.CREATED, "SUCCESS", "Categoría registrada correctamente");
     }
 
     @Patch(':id')

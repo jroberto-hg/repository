@@ -1,7 +1,7 @@
 import { Category } from "../entities/category.entity.js";
 
 export interface ICategoryRepository {
-    findAll(): Promise<Category[]>;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Category[]; total: number, page: number; lastPage: number }>;
 
     findById(id: number): Promise<Category | null>;
     

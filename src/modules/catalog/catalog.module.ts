@@ -23,10 +23,12 @@ import { ProductController } from "./controllers/product.controller.js";
 import { ProductService } from "./services/product.service.js";
 import { PRODUCT_REPOSITORY } from "./repositories/product.repository.js";
 import { ProductRepositoryImpl } from "./repositories/impl/product.repository.impl.js";
+import { IamModule } from "../users/iam.module.js";
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Category, Unit, Product])
+        TypeOrmModule.forFeature([Category, Unit, Product]),
+        IamModule,
     ],
     controllers: [
         UnitController,

@@ -1,14 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { Request } from 'express';
+import { jwtConstants } from './jwt.constants.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
     constructor() {
         super({
-            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            jwtFromRequest: ExtractJwt.fromExtractors([
+                (request: Request) => {
+                    return request?.cookies?.authentication || null;
+                },
+            ]),
             ignoreExpiration: false,
-            secretOrKey: '$2b$10$9vK8xQyZ2W4pL0mN1r5tUu3vX7yZ2W4pL0mN1r5tUu3vX7yZ2W4pL',
+            secretOrKey: jwtConstants.SECRET,
         });
     }
 

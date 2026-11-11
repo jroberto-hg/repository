@@ -11,8 +11,20 @@ export class ProductRepositoryImpl implements IProductRepository {
         private readonly productRepository: Repository<Product>,
     ) { }
 
-    async findAll(): Promise<Product[]> {
-        return await this.productRepository.find({ relations: ['category', 'unit'] });
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Product[]; total: number; page: number; lastPage: number; }> {
+        const [data, total] = await this.productRepository.findAndCount({
+            skip,
+            take,
+            order: { id: 'DESC' },
+            relations: ['category', 'unit'],
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Product | null> {

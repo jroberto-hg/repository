@@ -10,10 +10,10 @@ export class Product {
     @Column({ type: 'varchar', length: 100, unique: true })
     sku: string;            // Código de barras o SKU único
 
-    @Column({ type: 'varchar', length: 150 })
+    @Column({ type: 'varchar', length: 100 })
     name: string;
 
-    @Column({ type: 'text', nullable: true })
+    @Column({ type: 'varchar', length: 100, nullable: true })
     description: string;
 
     @Column({ type: 'decimal', precision: 10, scale: 2 })

@@ -32,6 +32,7 @@ export class UserService {
 
     async create(data: {
         username: string;
+        email?: string;
         app_key: string;
         name: string;
         paternal_lastname: string;
@@ -39,9 +40,22 @@ export class UserService {
         role_id: number;
     }) {
         // Validar si el username ya existe
+        if (!data.app_key) {
+            throw new BadRequestException('La contraseña (app_key) es obligatoria.');
+        }
+
+        // Validar si el username ya existe
         const existingUser = await this.userRepository.findByUsername(data.username);
         if(existingUser) {
             throw new ConflictException(`El nombre de usuario '${data.username}' ya está registrado.`);
+        }
+
+        // Validar si el email ya existe (si es proporcionado)
+        if (data.email) {
+            const existingEmail = await this.userRepository.findByEmail(data.email);
+            if (existingEmail) {
+                throw new ConflictException(`El correo electrónico '${data.email}' ya está registrado.`);
+            }
         }
 
         // Buscar el rol
@@ -54,20 +68,16 @@ export class UserService {
         const saltRounds = 10;
         const hashedAppKey = await bcrypt.hash(data.app_key, saltRounds);
 
-        if (!data.app_key) {
-            throw new BadRequestException('La app_key es obligatoria.');
-        }
-
-        //Crear instancia del usuario
-        const newUser = new User();
-        newUser.username = data.username;
-        newUser.app_key = hashedAppKey;
-        newUser.name = data.name;
-        newUser.paternal_lastname = data.paternal_lastname;
-        newUser.maternal_lastname = data.maternal_lastname ?? null;
-        newUser.role = role;
-
-        const savedUser = await this.userRepository.save(newUser);
+        // Crear instancia del usuario
+        const savedUser = await this.userRepository.create({
+            username: data.username,
+            email: data.email,
+            app_key: hashedAppKey,
+            name: data.name,
+            paternal_lastname: data.paternal_lastname,
+            maternal_lastname: data.maternal_lastname ?? null,
+            role: role,
+        });
 
         const { app_key, ...userWithoutAppKey } = savedUser as any;
         return userWithoutAppKey;
@@ -99,7 +109,7 @@ export class UserService {
         }
 
         Object.assign(user, data);
-        const updatedUser = await this.userRepository.save(user);
+        const updatedUser = await this.userRepository.update(id, user);
 
         const { app_key, ...userWithoutAppKey } = updatedUser as any;
         return userWithoutAppKey;
@@ -112,10 +122,9 @@ export class UserService {
             throw new NotFoundException(`Usuario con ID ${id} no encontrado.`);
         }
 
-        user.is_active = false;
-        const disabledUser = await this.userRepository.save(user);
+        const updatedUser = await this.userRepository.update(id, { is_active: false });
 
-        const { app_key, ...userWithoutAppKey } = disabledUser as any;
+        const { app_key, ...userWithoutAppKey } = updatedUser as any;
         return userWithoutAppKey;
     }
 

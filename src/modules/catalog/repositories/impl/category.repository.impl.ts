@@ -11,8 +11,19 @@ export class CategoryRepositoryImpl implements ICategoryRepository {
         private readonly categoryRepository: Repository<Category>,
     ) { }
 
-    async findAll(): Promise<Category[]> {
-        return await this.categoryRepository.find();
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Category[]; total: number, page: number; lastPage: number }> {
+        const [data, total] = await this.categoryRepository.findAndCount({
+            skip,
+            take,
+            order: { id: 'DESC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Category | null> {

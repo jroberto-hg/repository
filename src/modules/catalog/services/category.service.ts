@@ -10,8 +10,9 @@ export class CategoryService {
         private readonly categoryRepository: ICategoryRepository,
     ) { }
 
-    async findAll() {
-        return await this.categoryRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10) {
+        const skip = (page - 1) * limit;
+        return await this.categoryRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number) {

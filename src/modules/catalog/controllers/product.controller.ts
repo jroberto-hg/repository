@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import { ProductService } from "../services/product.service.js";
 import { WebResponse } from "../../../commons/dtos/web-response.dto.js";
 import { ProductDto } from "../dtos/product.dto.js";
@@ -8,7 +8,10 @@ export class ProductController {
     constructor(private readonly productService: ProductService) { }
 
     @Get()
-    async findAll() {
+    async findAll(
+        @Query('page') page: string = '1', 
+        @Query('limit') limit: string = '10'
+    ) {
         const products = await this.productService.findAll();
         return new WebResponse(products, HttpStatus.OK, "SUCCESS", "");
     }

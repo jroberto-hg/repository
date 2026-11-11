@@ -8,7 +8,15 @@ export interface IUserRepository {
     findByUsername(username: string): Promise<User | null>;
 
     findByEmail(email: string): Promise<User | null>;
+
+    findByEmailWithAppKey(email: string): Promise<User | null>;
+
+    findByUsernameWithAppKey(username: string): Promise<User | null>;
     
+    create(user: Partial<User>): Promise<User>;
+
+    update(id: number, user: Partial<User>): Promise<User>;
+
     save(user: User): Promise<User>;
 
     delete(id: number): Promise<void>;

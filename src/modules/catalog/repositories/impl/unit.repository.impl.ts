@@ -11,17 +11,28 @@ export class UnitRepositoryImpl implements IUnitRepository {
         private readonly unitRepository: Repository<Unit>,
     ) { }
 
-    async findAll(): Promise<Unit[]> {
-        return await this.unitRepository.find();
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Unit[]; total: number; page: number; lastPage: number; }> {
+        const [data, total] = await this.unitRepository.findAndCount({
+            skip,
+            take,
+            order: { id: 'DESC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Unit | null> {
         return await this.unitRepository.findOne({ where: { id } });
     }
 
-    async findByNameOrCode(name: string, code: string): Promise<Unit | null> {
+    async findByNameOrAbbreviation(name: string, abbreviation: string): Promise<Unit | null> {
         return await this.unitRepository.findOne({
-            where: [{ name }, { code }],
+            where: [{ name }, { abbreviation }],
         });
     }
 

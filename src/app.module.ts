@@ -30,7 +30,6 @@ import { LoggerModule } from './commons/logger/logger.module.js';
         InventoryModule,
         TransferModule,
         SaleModule,
-        InventoryModule,
         PurchaseModule,
         QuotationsModule,
         ReportsModule

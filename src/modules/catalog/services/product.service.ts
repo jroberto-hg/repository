@@ -1,6 +1,8 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 
 // Product
+import { ProductDto } from "../dtos/product.dto.js";
+import { Product } from "../entities/product.entity.js";
 import { PRODUCT_REPOSITORY } from "../repositories/product.repository.js";
 import type { IProductRepository } from '../repositories/product.repository.js';
 
@@ -11,8 +13,6 @@ import type { ICategoryRepository } from '../repositories/category.repository.js
 //Unit
 import { UNIT_REPOSITORY } from "../repositories/unit.repository.js";
 import type { IUnitRepository } from '../repositories/unit.repository.js';
-import { ProductDto } from "../dtos/product.dto.js";
-import { Product } from "../entities/product.entity.js";
 
 @Injectable()
 export class ProductService {
@@ -27,8 +27,9 @@ export class ProductService {
         private readonly unitRepository: IUnitRepository,
     ) { }
 
-    async findAll() {
-        return await this.productRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10) {
+        const skip = (page - 1) * limit;
+        return await this.productRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number) {

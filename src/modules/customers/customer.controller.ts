@@ -1,16 +1,17 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import { WebResponse } from "../../commons/dtos/web-response.dto.js";
 import { CustomerService } from "./customer.service.js";
 import { CustomerDto } from "./dtos/customer.dto.js";
-import { AuthGuard } from "@nestjs/passport";
 
 @Controller('customers')
-@UseGuards(AuthGuard('jwt'))
 export class CustomerController {
     constructor(private readonly customerService: CustomerService) {}
 
     @Get()
-    async findAll() {
+    async findAll(
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    ) {
         const customers = await this.customerService.findAll();
         return new WebResponse(customers, 200, "SUCCESS", "Clientes obtenidos correctamente");
     }

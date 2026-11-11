@@ -11,8 +11,19 @@ export class CustomerRepositoryImpl implements ICustomerRepository {
         private readonly repository: Repository<Customer>,
     ) {}
 
-    async findAll(): Promise<Customer[]> {
-        return await this.repository.find();
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Customer[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.repository.findAndCount({
+            skip,
+            take,
+            order: { id: 'DESC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Customer | null> {

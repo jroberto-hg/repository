@@ -10,8 +10,9 @@ export class UnitService {
         private readonly unitRepository: IUnitRepository,
     ) { }
 
-    async findAll() {
-        return await this.unitRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10) {
+        const skip = (page - 1) * limit;
+        return await this.unitRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number) {
@@ -23,40 +24,40 @@ export class UnitService {
         return unit;
     }
 
-    async create(data: { name: string, code: string }) {
+    async create(data: { name: string, abbreviation: string }) {
         // Validar si ya existe una unidad con el mismo nombre o código
-        const existingNameCode = await this.unitRepository.findByNameOrCode(data.name, data.code);
+        const existingNameCode = await this.unitRepository.findByNameOrAbbreviation(data.name, data.abbreviation);
         if (existingNameCode) {
-            throw new ConflictException(`Ya existe una unidad con el nombre '${data.name}' o código '${data.code}'.`);
+            throw new ConflictException(`Ya existe una unidad con el nombre '${data.name}' o código '${data.abbreviation}'.`);
         }
 
         //Crear instancia de unidad
         const newUnit = new Unit();
         newUnit.name = data.name;
-        newUnit.code = data.code.toUpperCase();
+        newUnit.abbreviation = data.abbreviation.toUpperCase();
 
         return await this.unitRepository.save(newUnit);
     }
 
-    async update(id: number, data: Partial<{ name: string; code: string }>) {
+    async update(id: number, data: Partial<{ name: string; abbreviation: string }>) {
         const unit = await this.unitRepository.findById(id);
         if (!unit) {
             throw new NotFoundException(`Unidad con ID ${id} no encontrada.`);
         }
 
         //Validamos que no pertenezcan a otra unidad
-        if (data.name || data.code) {
-            const existingNameCode = await this.unitRepository.findByNameOrCode(
+        if (data.name || data.abbreviation) {
+            const existingNameCode = await this.unitRepository.findByNameOrAbbreviation(
                 data.name ?? '',
-                data.code ?? ''
+                data.abbreviation ?? ''
             );
             if (existingNameCode && existingNameCode.id !== id) {
                 throw new ConflictException(`Ya existe otra unidad con el nombre o código proporcionado.`);
             }
         }
         
-        if (data.code) {
-            data.code = data.code.toUpperCase();
+        if (data.abbreviation) {
+            data.abbreviation = data.abbreviation.toUpperCase();
         }
 
         Object.assign(unit, data);

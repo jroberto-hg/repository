@@ -5,11 +5,11 @@ export class Unit {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ type: 'varchar', length: 50, unique: true })
+    @Column({ type: 'varchar', length: 150, unique: true })
     name: string;
 
-    @Column({ type: 'varchar', length: 10, unique: true })
-    code: string;
+    @Column({type: 'varchar', length: 10, unique: true })
+    abbreviation: string;
 
     @CreateDateColumn()
     created_at: Date;

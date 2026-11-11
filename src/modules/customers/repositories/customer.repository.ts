@@ -1,10 +1,10 @@
 import { Customer } from "../entities/customer.entity.js";
 
 export interface ICustomerRepository {
-    findAll(): Promise<Customer[]>
-    ;
-    findById(id: number): Promise<Customer | null>
-    ;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Customer[]; total: number; page: number; lastPage: number }>;
+
+    findById(id: number): Promise<Customer | null>;
+
     findByEmail(email: string): Promise<Customer | null>;
 
     save(customer: Customer): Promise<Customer>;

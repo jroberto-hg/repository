@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
 import { UnitService } from "../services/unit.service.js";
 import { WebResponse } from "../../../commons/dtos/web-response.dto.js";
 
@@ -7,7 +7,10 @@ export class UnitController {
     constructor(private readonly unitService: UnitService) { }
 
     @Get()
-    async findAll() {
+    async findAll(
+        @Query('page') page: string = '1', 
+        @Query('limit') limit: string = '10'
+    ) {
         const units = await this.unitService.findAll();
         return new WebResponse(units, HttpStatus.OK, "SUCCESS", "");
     }
@@ -19,7 +22,7 @@ export class UnitController {
     }
 
     @Post()
-    async create(@Body() body: { name: string; code: string }) {
+    async create(@Body() body: { name: string; abbreviation: string; description?: string }) {
         const newUnit = await this.unitService.create(body);
         return new WebResponse(newUnit, HttpStatus.OK, "SUCCESS", "Unidad dada de alta correctamente");
     }
@@ -27,7 +30,7 @@ export class UnitController {
     @Patch(':id')
     async update(
         @Param('id', ParseIntPipe) id: number,
-        @Body() body: Partial<{ name: string; code: string }>
+        @Body() body: Partial<{ name: string; abbreviation: string; description: string }>
     ) {
         const updatedUnit = await this.unitService.update(id, body);
         return new WebResponse(updatedUnit, HttpStatus.OK, "UPDATED", "Unidad actualizada correctamente");
