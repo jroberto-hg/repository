@@ -11,11 +11,12 @@ export class WarehouseService {
         private readonly warehouseRepository: IWarehouseRepository,
     ) {}
 
-    async findAll(): Promise<Warehouse[]> {
-        return this.warehouseRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10): Promise<{ data: Warehouse[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return this.warehouseRepository.findAllPaginated(skip, limit);
     }
 
-    async findOne(id: number): Promise<Warehouse> {
+    async findById(id: number): Promise<Warehouse> {
         const warehouse = await this.warehouseRepository.findById(id);
         if (!warehouse) {
             throw new NotFoundException(`Almacén con ID ${id} no encontrado.`);

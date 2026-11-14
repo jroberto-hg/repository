@@ -1,8 +1,8 @@
+import { DataSource } from "typeorm";
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { TRANSFER_REPOSITORY } from "./repositories/transfer.repository.js";
 import type { TransferRepository } from "./repositories/transfer.repository.js"
 import { PosSocketAdapter } from "../../commons/events/adapters/pos-socket.adapters.js";
-import { DataSource } from "typeorm";
 import { Transfer, TransferStatus } from "./entities/transfer.entity.js";
 import { TransferDto } from "./dtos/transfer.dto.js";
 import { Warehouse } from "../warehouse/entities/warehouse.entity.js";
@@ -18,8 +18,9 @@ export class TransferService {
         private readonly dataSource: DataSource,
     ) { }
 
-    async findAll(): Promise<Transfer[]> {
-        return await this.transferRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10): Promise<{ data: Transfer[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return await this.transferRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number): Promise<Transfer> {

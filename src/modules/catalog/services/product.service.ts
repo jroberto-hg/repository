@@ -27,12 +27,15 @@ export class ProductService {
         private readonly unitRepository: IUnitRepository,
     ) { }
 
-    async findAll(page: number = 1, limit: number = 10) {
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Product[]; total: number, page: number; lastPage: number }> {
         const skip = (page - 1) * limit;
         return await this.productRepository.findAllPaginated(skip, limit);
     }
 
-    async findById(id: number) {
+    async findById(id: number): Promise<Product> {
         const product = await this.productRepository.findById(id);
         if (!product) {
             throw new NotFoundException(`Producto con ID ${id} no encontrado.`);
@@ -41,7 +44,7 @@ export class ProductService {
         return product;
     }
 
-    async create(dto: ProductDto) {
+    async create(dto: ProductDto): Promise<Product> {
         const existingSku = await this.productRepository.findBySku(dto.sku);
         if (existingSku) {
             throw new ConflictException(`Ya existe un producto con el SKU '${dto.sku}'.`);
@@ -63,7 +66,7 @@ export class ProductService {
         return await this.productRepository.save(product);
     }
 
-    async update(id: number, data: Partial<ProductDto>) {
+    async update(id: number, data: Partial<ProductDto>): Promise<Product> {
         const product = await this.findById(id);
         if (!product) {
             throw new NotFoundException(`Producto con ID ${id} no encontrada.`);
@@ -94,7 +97,7 @@ export class ProductService {
         return await this.productRepository.save(product);
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         await this.findById(id);
         await this.productRepository.delete(id);
         return { message: `Producto con ID ${id} eliminado correctamente.` };

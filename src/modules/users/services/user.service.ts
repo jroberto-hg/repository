@@ -1,11 +1,13 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
+import * as bcrypt from 'bcrypt'; 
+
+import { UserDto } from "../dtos/user.dto.js";
 import { User } from "../entities/user.entity.js";
 import { Role } from "../entities/role.entity.js";
 import { USER_REPOSITORY } from "../repositories/user.repository.js";
 import type { IUserRepository } from "../repositories/user.repository.js";
-import * as bcrypt from 'bcrypt'; 
 
 @Injectable()
 export class UserService {
@@ -17,7 +19,7 @@ export class UserService {
         private readonly userRepository: IUserRepository,
     ) { }
 
-    async findAll() {
+    async findAll(): Promise<User[]> {
         return await this.userRepository.findAll();
     }
 
@@ -30,52 +32,44 @@ export class UserService {
         return user;
     }
 
-    async create(data: {
-        username: string;
-        email?: string;
-        app_key: string;
-        name: string;
-        paternal_lastname: string;
-        maternal_lastname?: string;
-        role_id: number;
-    }) {
+    async create(dto: UserDto): Promise<User> {
         // Validar si el username ya existe
-        if (!data.app_key) {
+        if (!dto.app_key) {
             throw new BadRequestException('La contraseña (app_key) es obligatoria.');
         }
 
         // Validar si el username ya existe
-        const existingUser = await this.userRepository.findByUsername(data.username);
+        const existingUser = await this.userRepository.findByUsername(dto.username);
         if(existingUser) {
-            throw new ConflictException(`El nombre de usuario '${data.username}' ya está registrado.`);
+            throw new ConflictException(`El nombre de usuario '${dto.username}' ya está registrado.`);
         }
 
         // Validar si el email ya existe (si es proporcionado)
-        if (data.email) {
-            const existingEmail = await this.userRepository.findByEmail(data.email);
+        if (dto.email) {
+            const existingEmail = await this.userRepository.findByEmail(dto.email);
             if (existingEmail) {
-                throw new ConflictException(`El correo electrónico '${data.email}' ya está registrado.`);
+                throw new ConflictException(`El correo electrónico '${dto.email}' ya está registrado.`);
             }
         }
 
         // Buscar el rol
-        const role = await this.roleRepository.findOne({ where: { id: data.role_id } });
+        const role = await this.roleRepository.findOne({ where: { id: dto.role_id } });
         if (!role) {
-            throw new NotFoundException(`El rol con ID ${data.role_id} no existe.`);
+            throw new NotFoundException(`El rol con ID ${dto.role_id} no existe.`);
         }
         
         // Encriptar la app_key de forma segura
         const saltRounds = 10;
-        const hashedAppKey = await bcrypt.hash(data.app_key, saltRounds);
+        const hashedAppKey = await bcrypt.hash(dto.app_key, saltRounds);
 
         // Crear instancia del usuario
         const savedUser = await this.userRepository.create({
-            username: data.username,
-            email: data.email,
+            username: dto.username,
+            email: dto.email,
             app_key: hashedAppKey,
-            name: data.name,
-            paternal_lastname: data.paternal_lastname,
-            maternal_lastname: data.maternal_lastname ?? null,
+            name: dto.name,
+            paternal_lastname: dto.paternal_lastname,
+            maternal_lastname: dto.maternal_lastname ?? null,
             role: role,
         });
 
@@ -92,7 +86,7 @@ export class UserService {
             role_id: number;
             is_active: boolean 
         }>
-    ) {
+    ): Promise<User> {
         // Validar si ya existe el usuario
         const user = await this.userRepository.findById(id);
         if (!user) {
@@ -128,7 +122,7 @@ export class UserService {
         return userWithoutAppKey;
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         // Validar si ya existe el usuario
         const user = await this.userRepository.findById(id);
         if (!user) {
@@ -136,5 +130,6 @@ export class UserService {
         }
 
         await this.userRepository.delete(id);
+        return { message: `Usuario con ID ${id} eliminado correctamente.` };
     }
 }

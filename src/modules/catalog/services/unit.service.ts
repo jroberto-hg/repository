@@ -10,12 +10,15 @@ export class UnitService {
         private readonly unitRepository: IUnitRepository,
     ) { }
 
-    async findAll(page: number = 1, limit: number = 10) {
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Unit[]; total: number; page: number; lastPage: number }> {
         const skip = (page - 1) * limit;
         return await this.unitRepository.findAllPaginated(skip, limit);
     }
 
-    async findById(id: number) {
+    async findById(id: number): Promise<Unit> {
         const unit = await this.unitRepository.findById(id);
         if (!unit) {
             throw new NotFoundException(`Unidad con ID ${id} no encontrada.`);
@@ -24,7 +27,7 @@ export class UnitService {
         return unit;
     }
 
-    async create(data: { name: string, abbreviation: string }) {
+    async create(data: { name: string, abbreviation: string }):  Promise<Unit> {
         // Validar si ya existe una unidad con el mismo nombre o código
         const existingNameCode = await this.unitRepository.findByNameOrAbbreviation(data.name, data.abbreviation);
         if (existingNameCode) {
@@ -39,7 +42,7 @@ export class UnitService {
         return await this.unitRepository.save(newUnit);
     }
 
-    async update(id: number, data: Partial<{ name: string; abbreviation: string }>) {
+    async update(id: number, data: Partial<{ name: string; abbreviation: string }>): Promise<Unit> {
         const unit = await this.unitRepository.findById(id);
         if (!unit) {
             throw new NotFoundException(`Unidad con ID ${id} no encontrada.`);
@@ -64,7 +67,7 @@ export class UnitService {
         return await this.unitRepository.save(unit);
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         // Validar si ya existe la unidad
         const unit = await this.unitRepository.findById(id);
         if (!unit) {

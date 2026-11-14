@@ -1,7 +1,7 @@
 import { Transfer } from "../entities/transfer.entity.js";
 
 export interface TransferRepository {
-    findAll(): Promise<Transfer[]>;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Transfer[]; total: number; page: number; lastPage: number }>;
 
     findById(id: number): Promise<Transfer | null>;
 

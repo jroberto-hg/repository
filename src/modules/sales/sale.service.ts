@@ -35,8 +35,12 @@ export class SaleService {
         private readonly posSocketAdapter: PosSocketAdapter,
     ) { }
 
-    async findAll() {
-        return await this.saleRepository.findAll();
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Sale[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return await this.saleRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number) {
@@ -118,7 +122,11 @@ export class SaleService {
             // 1. Buscar la venta con sus detalles y almacén
             const sale = await manager.findOne(Sale, {
                 where: { id: saleId },
-                relations: ['details', 'details.product'],
+                relations: {
+                    details: {
+                        product: true,
+                    },
+                },
             });
 
             if (!sale) {

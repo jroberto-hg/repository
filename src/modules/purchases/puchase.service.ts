@@ -1,39 +1,27 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { Purchase, PurchaseStatus } from "./entities/purchase.entity.js";
-import { DataSource, Repository } from "typeorm";
 import { PurchaseDetail } from "./entities/purchase-detail.entity.js";
 import { Product } from "../catalog/entities/product.entity.js";
 import { PosSocketAdapter } from "../../commons/events/adapters/pos-socket.adapters.js";
+import { PURCHASE_REPOSITORY, type IPurchaseRepository } from "./repositories/purchase.repository.js";
 
 @Injectable()
 export class PurchaseService { 
     constructor(
-        @InjectRepository(Purchase)
-        private readonly purchaseRepository: Repository<Purchase>,
-
-        @InjectRepository(PurchaseDetail)
-        private readonly purchaseDetailRepository: Repository<PurchaseDetail>,
-
-        @InjectRepository(Product)
-        private readonly productRepository: Repository<Product>,
+        @Inject(PURCHASE_REPOSITORY)
+        private readonly purchaseRepository: IPurchaseRepository,
         private readonly posSocketAdapter: PosSocketAdapter,
         private readonly dataSource: DataSource,
     ) { }
 
-    async findAll(): Promise<Purchase[]> {
-        return await this.purchaseRepository.find({
-            relations: ['supplier', 'details', 'details.product'],
-            order: { created_at: 'DESC' },
-        });
+    async findAll(page: number = 1, limit: number = 10): Promise<{ data: Purchase[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return await this.purchaseRepository.findAllPaginated(skip, limit);
     }
 
     async findById(id: number): Promise<Purchase> {
-        const purchase = await this.purchaseRepository.findOne({
-            where: { id },
-            relations: ['supplier', 'details', 'details.product'],
-        });
-
+        const purchase = await this.purchaseRepository.findById(id);
         if (!purchase) {
             throw new NotFoundException(`La compra con ID ${id} no fue encontrada`);
         }

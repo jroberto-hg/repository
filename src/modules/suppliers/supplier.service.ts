@@ -10,13 +10,17 @@ export class SupplierService {
     constructor(
         @Inject(SUPPLIER_REPOSITORY)
         private readonly supplierRepository: ISupplierRepository,
-    ) {}
+    ) { }
 
-    async findAll(): Promise<Supplier[]> {
-        return this.supplierRepository.findAll();
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Supplier[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return this.supplierRepository.findAllPaginated(skip, limit);
     }
 
-    async findOne(id: number): Promise<Supplier> {
+    async findById(id: number): Promise<Supplier> {
         const supplier = await this.supplierRepository.findById(id);
         if (!supplier) {
             throw new NotFoundException(`Proveedor con ID ${id} no encontrado.`);

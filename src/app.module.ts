@@ -9,9 +9,9 @@ import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { QuotationsModule } from './modules/quotations/quotations.module.js';
 import { ReportsModule } from './modules/reports/report.module.js';
 import { PurchaseModule } from './modules/purchases/purchase.module.js';
-import { SuppliersModule } from './modules/suppliers/supplier-module.js';
+import { SuppliersModule } from './modules/suppliers/supplier.module.js';
 import { WarehouseModule } from './modules/warehouse/warehouse.module.js';
-import { TransferModule } from './modules/transfers/transfer-module.js';
+import { TransferModule } from './modules/transfers/transfer.module.js';
 import { LoggerModule } from './commons/logger/logger.module.js';
 
 @Module({

@@ -11,10 +11,35 @@ export class InventoryRepositoryImpl implements IInventoryRepository {
         private readonly inventoryRepository: Repository<InventoryStock>,
     ) { }
 
+    async findAllPaginated(skip: number, take: number): Promise<{ data: InventoryStock[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.inventoryRepository.findAndCount({
+            skip,
+            take,
+            relations: {
+                product: true,
+                warehouse: true
+            },
+            order: { id: 'ASC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
+    }
+
     async findByWarehouseAndProduct(warehouseId: number, productId: number): Promise<InventoryStock | null> {
         return await this.inventoryRepository.findOne({
-            where: { warehouse_id: warehouseId, product_id: productId },
-            relations: ['product', 'warehouse'],
+            where: { 
+                warehouse: { id: warehouseId }, 
+                product: { id: productId } 
+            },
+            relations: {
+                product: true,
+                warehouse: true,
+            },
         });
     }
 

@@ -12,8 +12,19 @@ export class SupplierRepositoryImpl implements ISupplierRepository {
         private readonly repository: Repository<Supplier>,
     ) { }
 
-    async findAll(): Promise<Supplier[]> {
-        return this.repository.find();
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Supplier[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.repository.findAndCount({
+            skip,
+            take,
+            order: { name: 'ASC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Supplier | null> {

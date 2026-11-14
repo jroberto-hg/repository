@@ -11,11 +11,12 @@ export class CustomerService {
         private readonly customerRepository: ICustomerRepository,
     ) {}
 
-    async findAll() {
-        return await this.customerRepository.findAll();
+    async findAll(page: number = 1, limit: number = 10) {
+        const skip = (page - 1) * limit;
+        return await this.customerRepository.findAllPaginated(skip, limit);
     }
 
-    async findById(id: number) {
+    async findById(id: number): Promise<Customer> {
         const customer = await this.customerRepository.findById(id);
         if (!customer) {
             throw new NotFoundException(`Cliente con ID ${id} no encontrado.`);
@@ -23,7 +24,7 @@ export class CustomerService {
         return customer;
     }
 
-    async create(dto: CustomerDto) {
+    async create(dto: CustomerDto): Promise<Customer> {
         if (dto.email) {
             const existingEmail = await this.customerRepository.findByEmail(dto.email);
             if (existingEmail) {
@@ -37,7 +38,7 @@ export class CustomerService {
         return await this.customerRepository.save(customer);
     }
 
-    async update(id: number, dto: Partial<CustomerDto>) {
+    async update(id: number, dto: Partial<CustomerDto>): Promise<Customer> {
         const customer = await this.findById(id);
 
         if (dto.email && dto.email !== customer.email) {
@@ -51,7 +52,7 @@ export class CustomerService {
         return await this.customerRepository.save(customer);
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         await this.findById(id);
         await this.customerRepository.delete(id);
         return { message: `Cliente con ID ${id} eliminado correctamente.` };

@@ -2,7 +2,7 @@ import { DeepPartial } from "typeorm";
 import { Quotation } from "../entities/quotation.entity.js";
 
 export interface IQuotationRepository {
-    findAll(): Promise<Quotation[]>;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Quotation[]; total: number; page: number; lastPage: number }>;
 
     findById(id: number): Promise<Quotation | null>;
 

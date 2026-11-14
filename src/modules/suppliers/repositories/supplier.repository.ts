@@ -2,7 +2,7 @@ import { SupplierDto } from "../dtos/supplier.dto.js";
 import { Supplier } from "../entities/supplier.entity.js";
 
 export interface ISupplierRepository {
-    findAll(): Promise<Supplier[]>;
+    findAllPaginated(skip: number, take: number): Promise<{ data: Supplier[]; total: number; page: number; lastPage: number }>;
 
     findById(id: number): Promise<Supplier | null>;
     

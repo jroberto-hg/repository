@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { Repository, DeepPartial } from "typeorm"; 
+import { DeepPartial } from "typeorm"; 
 import { QUOTATION_REPOSITORY } from "./repositories/quotation.repository.js";
 import type { IQuotationRepository } from "./repositories/quotation.repository.js";
 import { Quotation } from "./entities/quotation.entity.js";
@@ -10,13 +10,17 @@ export class QuotationService {
     constructor(
         @Inject(QUOTATION_REPOSITORY)
         private readonly quotationRepository: IQuotationRepository,
-    ) {}
+    ) { }
 
-    async findAll(): Promise<Quotation[]> {
-        return this.quotationRepository.findAll();
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Quotation[]; total: number; page: number; lastPage: number }> {
+        const skip = (page - 1) * limit;
+        return await this.quotationRepository.findAllPaginated(skip, limit);
     }
 
-    async findOne(id: number): Promise<Quotation> {
+    async findById(id: number): Promise<Quotation> {
         const quotation = await this.quotationRepository.findById(id);
         if (!quotation) {
             throw new NotFoundException(`Cotización con ID ${id} no encontrada.`);

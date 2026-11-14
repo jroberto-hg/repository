@@ -11,11 +11,11 @@ export class RoleService {
         private readonly roleRepository: IRoleRepository,
     ) {}
 
-    async findAll() {
+    async findAll(): Promise<Role[]> {
         return await this.roleRepository.findAll();
     }
 
-    async findById(id: number) {
+    async findById(id: number): Promise<Role> {
         const role = await this.roleRepository.findById(id);
         if (!role) {
             throw new NotFoundException(`Rol con ID ${id} no encontrado.`);
@@ -23,7 +23,7 @@ export class RoleService {
         return role;
     }
 
-    async create(dto: RoleDto) {
+    async create(dto: RoleDto): Promise<Role> {
         const existing = await this.roleRepository.findByName(dto.name);
         if (existing) {
             throw new ConflictException(`El rol '${dto.name}' ya existe.`);
@@ -35,7 +35,7 @@ export class RoleService {
         return await this.roleRepository.save(role);
     }
 
-    async update(id: number, dto: Partial<RoleDto>) {
+    async update(id: number, dto: Partial<RoleDto>): Promise<Role> {
         const role = await this.findById(id);
 
         if (dto.name && dto.name !== role.name) {
@@ -49,7 +49,7 @@ export class RoleService {
         return await this.roleRepository.save(role);
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         await this.findById(id);
         await this.roleRepository.delete(id);
         return { message: `Rol con ID ${id} eliminado correctamente.` };

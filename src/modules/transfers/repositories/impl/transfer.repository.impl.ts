@@ -11,17 +11,38 @@ export class TransferTypeOrmRepository implements TransferRepository {
         private readonly repository: Repository<Transfer>,
     ) { }
 
-    async findAll(): Promise<Transfer[]> {
-        return await this.repository.find({
-            relations: ['origin_warehouse', 'destination_warehouse', 'details', 'details.product'],
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Transfer[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.repository.findAndCount({
+            skip,
+            take,
+            relations: {
+                origin_warehouse: true,
+                destination_warehouse: true,
+                details: {
+                    product: true,
+                },
+            },
             order: { created_at: 'DESC' },
         });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Transfer | null> {
         return await this.repository.findOne({
             where: { id },
-            relations: ['origin_warehouse', 'destination_warehouse', 'details', 'details.product'],
+            relations: {
+                origin_warehouse: true,
+                destination_warehouse: true,
+                details: {
+                    product: true,
+                },
+            },
         });
     }
 

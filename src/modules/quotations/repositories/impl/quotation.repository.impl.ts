@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { IQuotationRepository } from "../quotation.repository.js";
 import { Quotation } from "../../entities/quotation.entity.js";
+import { Repository, DeepPartial } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, DeepPartial } from "typeorm"; // 👈 Importar DeepPartial
 
 @Injectable()
 export class QuotationRepositoryImpl implements IQuotationRepository {
@@ -11,14 +11,38 @@ export class QuotationRepositoryImpl implements IQuotationRepository {
         private readonly quotationRepository: Repository<Quotation>,
     ) { }
 
-    async findAll(): Promise<Quotation[]> {
-        return this.quotationRepository.find({ relations: ['customer', 'user', 'items', 'items.product'] });
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Quotation[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.quotationRepository.findAndCount({
+            skip,
+            take,
+            relations: {
+                customer: true,
+                user: true,
+                items: {
+                    product: true,
+                },
+            },
+            order: { created_at: 'DESC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
     
     async findById(id: number): Promise<Quotation | null> {
         return this.quotationRepository.findOne({
             where: { id },
-            relations: ['customer', 'user', 'items', 'items.product'],
+            relations: {
+                customer: true,
+                user: true,
+                items: {
+                    product: true,
+                },
+            },
         });
     }
     

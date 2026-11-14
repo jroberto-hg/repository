@@ -10,12 +10,15 @@ export class CategoryService {
         private readonly categoryRepository: ICategoryRepository,
     ) { }
 
-    async findAll(page: number = 1, limit: number = 10) {
+    async findAll(
+        page: number = 1, 
+        limit: number = 10
+    ): Promise<{ data: Category[]; total: number, page: number; lastPage: number }> {
         const skip = (page - 1) * limit;
         return await this.categoryRepository.findAllPaginated(skip, limit);
     }
 
-    async findById(id: number) {
+    async findById(id: number): Promise<Category> {
         const category = await this.categoryRepository.findById(id);
         if (!category) {
             throw new NotFoundException(`Categoría con ID ${id} no encontrada.`);
@@ -24,7 +27,7 @@ export class CategoryService {
         return category;
     }
 
-    async create(data: { name: string; description?: string, is_active?: boolean }) {
+    async create(data: { name: string; description?: string, is_active?: boolean }): Promise<Category> {
         const category = await this.categoryRepository.findByName(data.name);
         if (category) {
             throw new ConflictException(`Ya existe una categoría con el nombre '${data.name}'.`);
@@ -44,7 +47,7 @@ export class CategoryService {
             name: string;
             description: string;
             is_active: boolean
-    }>) {
+    }>): Promise<Category> {
         const category = await this.categoryRepository.findById(id);
         if (!category) {
             throw new NotFoundException(`Categoría con ID ${id} no encontrada.`);
@@ -61,7 +64,7 @@ export class CategoryService {
         return await this.categoryRepository.save(category);
     }
 
-    async remove(id: number) {
+    async remove(id: number): Promise<{ message: string }> {
         const category = await this.categoryRepository.findById(id);
         if (!category) {
             throw new NotFoundException(`Categoría con ID ${id} no encontrada.`);

@@ -1,17 +1,18 @@
-import { Body, Controller, Get, HttpStatus, Post, UseGuards } from "@nestjs/common";
-import { AuthGuard } from "@nestjs/passport";
+import { Body, Controller, DefaultValuePipe, Get, HttpStatus, ParseIntPipe, Post, Query } from "@nestjs/common";
 import { SupplierService } from "./supplier.service.js";
 import { WebResponse } from "../../commons/dtos/web-response.dto.js";
 import { SupplierDto } from "./dtos/supplier.dto.js";
 
 @Controller('suppliers')
-@UseGuards(AuthGuard('jwt'))
 export class SupplierController {
     constructor(private readonly supplierService: SupplierService) {}
 
     @Get()
-    async findAll() {
-        const suppliers = await this.supplierService.findAll();
+    async findAll(
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    ) {
+        const suppliers = await this.supplierService.findAll(page, limit);
         return new WebResponse(suppliers, HttpStatus.OK, "SUCCESS", "");
     }
 

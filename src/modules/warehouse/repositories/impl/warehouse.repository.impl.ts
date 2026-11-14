@@ -11,8 +11,19 @@ export class WarehouseRepositoryImpl implements IWarehouseRepository {
     private readonly warehouseRepository: Repository<Warehouse>,
     ) { }
 
-    async findAll(): Promise<Warehouse[]> {
-        return this.warehouseRepository.find({ order: { name: 'ASC' } });
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Warehouse[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.warehouseRepository.findAndCount({
+            skip,
+            take,
+            order: { name: 'ASC' },
+        });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
 
     async findById(id: number): Promise<Warehouse | null> {

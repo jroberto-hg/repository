@@ -16,7 +16,10 @@ export class ProductRepositoryImpl implements IProductRepository {
             skip,
             take,
             order: { id: 'DESC' },
-            relations: ['category', 'unit'],
+            relations: {
+                category: true,
+                unit: true,
+            }
         });
 
         return {
@@ -30,14 +33,20 @@ export class ProductRepositoryImpl implements IProductRepository {
     async findById(id: number): Promise<Product | null> {
         return await this.productRepository.findOne({
             where: { id },
-            relations: ['category', 'unit']
+            relations: {
+                category: true,
+                unit: true,
+            }
         });
     }
 
     async findBySku(sku: string): Promise<Product | null> {
         return await this.productRepository.findOne({ 
             where: { sku },
-            relations: ['category', 'unit'] 
+            relations: {
+                category: true,
+                unit: true,
+            }
         });
     }
 

@@ -11,20 +11,40 @@ export class PurchaseRepositoryImpl implements IPurchaseRepository {
         private readonly purcharseRepository: Repository<Purchase>,
     ) { }
 
-    findAll(): Promise<Purchase[]> {
-        return this.purcharseRepository.find({ 
-            relations: ['details', 'details.product', 'supplier'] 
+    async findAllPaginated(skip: number, take: number): Promise<{ data: Purchase[]; total: number; page: number; lastPage: number }> {
+        const [data, total] = await this.purcharseRepository.findAndCount({
+            skip,
+            take,
+            relations: {
+                details: {
+                    product: true,
+                },
+                supplier: true,
+            },
+            order: { created_at: 'DESC' },
         });
+
+        return {
+            data,
+            total,
+            page: Math.floor(skip / take) + 1,
+            lastPage: Math.ceil(total / take) || 1,
+        };
     }
     
-    findById(id: number): Promise<Purchase | null> {
+    async findById(id: number): Promise<Purchase | null> {
         return this.purcharseRepository.findOne({
             where: { id },
-            relations: ['details', 'details.product', 'supplier'],
+            relations: {
+                details: {
+                    product: true,
+                },
+                supplier: true,
+            },
         });
     }
 
-    save(supplier: Purchase): Promise<Purchase> {
+    async save(supplier: Purchase): Promise<Purchase> {
         return this.purcharseRepository.save(supplier);
     } 
 }
